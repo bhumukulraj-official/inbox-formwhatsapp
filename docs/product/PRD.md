@@ -1,6 +1,6 @@
 # Product requirements — Form2WhatsApp
 
-Status: approved for build. Budget envelope: ₹6,000.
+Status: approved for build. Budget envelope: ₹26,000.
 
 ## Business problem
 Google Forms can't send WhatsApp. The original business claims are supplied assumptions, not independently validated market statistics.

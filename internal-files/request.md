@@ -23,8 +23,8 @@ Create form -> submissions go to WhatsApp + Sheets + Email.
 - **F4:** Send to one selected WhatsApp/Sheets/email destination.
 
 ## Budget the request would carry
-- Proposed: ₹6,000
-- Same amount in paise for `POST /requests`: 600000
+- Proposed: ₹26,000
+- Same amount in paise for `POST /requests`: 2600000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set
