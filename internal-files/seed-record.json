@@ -14,7 +14,7 @@
   "request": {
     "title": "Form2WhatsApp - No-Code Form Builder",
     "description": "Google Forms can't send WhatsApp. The original business claims are supplied assumptions, not independently validated market statistics.",
-    "buildConcept": "Create form -> submissions go to WhatsApp + Sheets + Email.",
+    "buildConcept": "one hosted, consented form delivers each validated submission to **one named WhatsApp destination** with provider status and safe retry. Sheets and email adapters are a later priced phase.",
     "intendedBuyer": "Coaching / Lead Gen Agency",
     "clientAccount": null,
     "category": "marketing",
@@ -27,10 +27,10 @@
       "flexible": false
     },
     "requirements": [
-      "F1: Build forms from text, phone, email and select fields.",
-      "F2: Publish a hosted form with consent checkbox.",
-      "F3: Store validated submissions.",
-      "F4: Send to one selected WhatsApp/Sheets/email destination."
+      "F1: One form built from text, phone, email and select fields with required flags and a versioned schema.",
+      "F2: One hosted form with a required, unchecked-by-default consent checkbox.",
+      "F3: Validated submission storage with schema version, consent evidence, spam protection and submission quotas.",
+      "F4: Delivery to **one named destination: WhatsApp** (or one re-quoted alternative if WhatsApp is not approved), with provider status, bounded retry and idempotent delivery."
     ],
     "timeline": null
   },
