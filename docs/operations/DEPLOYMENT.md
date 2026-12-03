@@ -1,37 +1,51 @@
 # Deployment, integrations and operations — Form2WhatsApp
 
-Status: approved instructions, not a record of an existing deployment. Runtime: Next.js full-stack application with server-side domain modules. Repository, build commands, provider account IDs and production URLs will be filled from the actual implementation; none are fabricated.
+Status: **proposed runbook, not a record of an existing deployment**. No source repository, host, WhatsApp account, database or production URL exists yet. Runtime: one Next.js full-stack application with one destination adapter, a bounded delivery worker and PostgreSQL. Exact commands and variable names below are proposed and must be pinned to the implementation at M1.
 
 ## Client-owned prerequisites
-Confirm domain/hosting owner, least-privileged database/storage accounts, budget cap, billing owner, integration permissions, test contact/data and one escalation contact. Suggested services in the idea list: `Next.js, Node.js, WhatsApp API, Supabase`. These are not evidence that credentials, credits or production access already exist.
+
+- One Node.js-supported host/managed Next.js environment with HTTPS and raw-body webhook support if delivery status is used, one PostgreSQL database and private submission/export storage if approved.
+- One named destination: proposed WhatsApp with business number/provider, approved template/language and sandbox/live access (FW-01/FW-02). If WhatsApp is denied, one written re-quoted alternative is required before build.
+- Client owner supplies form schema/validation (FW-03), consent wording/evidence retention (FW-04), spam/quota/rate limits (FW-05), destination recipient/retry/failure owner (FW-06), submission retention/sensitive fields (FW-07), representative fixtures and acceptance signatory.
+- The client pays WhatsApp/Meta, hosting and message fees directly. No Google Sheets or email adapter is required.
 
 ## Provider-specific readiness
-- Spam protection and submission quotas required.
-- WhatsApp templates/onboarding extra.
-- Do not log raw sensitive answers.
 
-Use provider sandboxes until account review is complete. Write down approved scopes, callback/webhook URL, secret rotation procedure, rate/usage limits, account recovery owner and recurring fee in the actual handover. A provider failure must not be converted into fake successful output. If unsupported, agree a manual/import fallback and revised scope.
+Close FW-01 to FW-07 before activation. Verify `../architecture/INTEGRATION_CONTRACT_WHATSAPP.md` in sandbox/test mode: approved destination recipient, template, delivery status and failure retry. Test consent enforcement, spam/quota rejection and duplicate submission/retry behavior. A provider failure must leave a visible retry state, not a false delivered status.
 
 ## Environment separation
-Separate development, staging and production credentials and databases. Minimum configuration categories (exact variable names are implementation-defined): app origin, database connection, auth/session secret if web app, private object storage where used, provider credentials/webhook secret, job schedule and usage cap. Never commit real secrets, customer files or live tokens. Provide a redacted .env.example in the eventual source handover.
 
-## Deployment sequence
-1. Pin supported dependencies/lockfile and test on the selected runtime. Use the simplest hosting arrangement that supports the actual worker duration, cron, WebSockets and storage needs; serverless is not automatically suitable for long AI/voice/backup jobs.
-2. Provision scoped database/storage, restrict network access, configure HTTPS/domain and secret management. Back up before migrations; run forward-compatible migrations using a controlled account.
-3. Deploy staging, run F1–F4 smoke and failure tests, and verify provider sandbox callbacks. Confirm raw-body handling for signed callbacks when required.
-4. Configure job scheduling/retries, alert recipient, retention and spending limits. Client explicitly approves third-party charges before activation.
-5. Deploy production only after approval. Run authorized smoke check and capture version, migration and result. Keep a previous working release for rollback; schema rollback may require a forward fix or restore, not a blind downgrade.
+Use separate synthetic development, staging and production forms, databases, WhatsApp senders and destination recipients. Proposed configuration names (final names are implementation-defined and must appear in a redacted `.env.example`):
 
-## Backups and recovery
-Daily encrypted DB/configuration backup for persistent data; private object retention/versioning where files are used. Confirm retention and restore ownership before launch; proposed baseline is seven daily copies, not an agreed SLA. Restore at least one isolated sample before acceptance and after material schema changes. Recovery targets and acceptable data loss require client agreement. Never test restore over production first.
+- `APP_ORIGIN`, `DATABASE_URL`, `SESSION_SECRET` — application origin, PostgreSQL and operator session.
+- `FORM_MAX_FIELDS`, `FORM_SCHEMA_VERSION`, `PUBLIC_FORM_SLUG` — approved form bounds and published version.
+- `CONSENT_TEXT_VERSION`, `SUBMISSION_MAX_PER_FORM`, `SUBMISSION_RATE_LIMIT`, `SPAM_PROTECTION_MODE` — consent and abuse controls.
+- `DESTINATION_TYPE=whatsapp`, `WHATSAPP_PROVIDER`, `WHATSAPP_API_BASE_URL`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE`, `WHATSAPP_WEBHOOK_SECRET`, `DESTINATION_RECIPIENT` — single approved destination.
+- `DELIVERY_MAX_ATTEMPTS`, `SUBMISSION_RETENTION_DAYS`, `BACKUP_RETENTION_DAYS`, `LOG_LEVEL` — bounded retry, retention and sanitized logging.
+
+Never commit respondent answers, consent records, destination tokens or session secrets. Use synthetic submissions until production consent/retention is approved.
+
+## Proposed commands and deployment sequence
+
+1. Pin Node.js and dependencies in the lockfile. Install with `npm ci`, run checks with `npm test` and build with `npm run build`.
+2. Provision PostgreSQL. Back up before migration, then apply the controlled migration (proposed `npx prisma migrate deploy`). Restrict network and database access.
+3. Deploy staging with `npm run start` behind HTTPS and start the proposed delivery worker with `npm run worker`. Configure the WhatsApp sandbox status webhook with signature verification where supported. Run F1–F4 smoke and failure cases: invalid schema, missing consent, spam/quota rejection, denied template and failed delivery.
+4. Verify one consented submission end to end, server-side validation, provider message ID/status and idempotent retry. Replay the same submission/destination/template key and confirm no duplicate WhatsApp message. Confirm raw sensitive answers are absent from logs.
+5. Deploy production only after client approval. Record version, migration, form/template versions and smoke result. Keep the previous release for rollback; schema rollback may require a forward fix or restore.
+
+## Backups, retention and recovery ownership
+
+The client owner/technical contact owns database backups, WhatsApp account recovery and submission/consent retention. Proposed baseline until FW-07/FW-09 close: daily encrypted PostgreSQL backups with seven daily copies, stored separately from production credentials. Restore at least one isolated sample before M3 and after material schema changes. Submission/consent/delivery retention and deletion require written agreement. Recovery point/time and acceptable data loss are not sold as an SLA.
 
 ## Monitoring and cost control
-Observe application failures, failed/old jobs, provider error/rate-limit count, latency, storage growth and service usage/spend; alert through one client-approved channel without personal payloads or secrets. Worker tools report last successful run. Set bounded retries with exponential backoff and stop after repeated permanent failures for operator review. Pause expensive features at the approved budget cap.
+
+Observe form validation/spam/quota rejections, delivery failures/old jobs, provider errors, database health and backup age. Alert through one client-approved channel without respondent answers or secrets. Track WhatsApp/hosting usage against the approved cap and pause delivery on repeated permanent failure or budget exhaustion.
 
 ## Minimal incident runbook
-- Provider outage/expired token: pause external writes, preserve queued work, notify owner, rotate/re-authorize and replay idempotently after recovery.
-- Incorrect generated/calculated output: disable publication, retain version/audit evidence, obtain human correction and identify affected records.
-- Data exposure: revoke affected access/keys, stop public shares, preserve sanitized evidence and notify the responsible client contact; follow client-approved legal response process.
-- Bad deploy/data issue: stop jobs, compare version/migration, roll application back only if schema-compatible; otherwise forward fix or isolated restore with approval.
 
-Support contact, production URLs, actual commands, health path, observability destination and recovery test results are required at handover and currently **not supplied**.
+- **WhatsApp outage/expired token:** pause delivery, preserve queued submissions, rotate/re-authorize and replay idempotently; verify no duplicate messages.
+- **Spam/quota abuse:** unpublish or rate-limit the public form, preserve sanitized evidence, adjust approved controls and review affected submissions.
+- **Respondent/data exposure:** revoke affected sessions/exports, stop public form/share, preserve sanitized evidence and notify the client owner under the approved response process.
+- **Bad deploy/migration:** stop worker/writes, compare version/migration, roll back only if schema-compatible; otherwise forward-fix or restore with approval.
+
+Support contact, production URL, actual commands, health path, observability destination and recovery test results are required at handover and currently **not supplied**.

@@ -1,40 +1,49 @@
 # Architecture — Form2WhatsApp
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹26,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Explicit decisions are in `ADR.md`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹26,000 envelope realistic. The list originally suggests: `Next.js, Node.js, WhatsApp API, Supabase`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → form, submission, delivery → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and exactly one destination adapter.** Modules: operator identity/configuration → form builder/versioning → hosted public form/consent → validation/spam/quota → submission storage → single-destination delivery queue/status → audit/error handling. Every mutation passes server-side validation and business-scope authorization.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: draft schema → published version → public submission → consent/validation/spam/quota → persisted submission → idempotent delivery job → provider status. Delivery is queued with bounded retries; the form and submission path are synchronous. A provider failure leaves visible retryable state and never false success.
 
-## Conceptual data model
-- `Form(slug,schemaVersion,published)`
-- `Submission(formId,answers,consentAt)`
-- `Delivery(submissionId,target,status)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Form(id,businessId,slug,status,currentPublishedVersionId,createdBy)` — Operator read/write; Public read published only.
+- `FormVersion(id,formId,version,schema,consentText,status,createdAt)` — Operator read/write; Public read published schema/consent; Worker read.
+- `Submission(id,formId,formVersionId,answers,status,consentId,createdAt)` — Operator read; Worker create/validate; Public create only, no read/list.
+- `Consent(id,submissionId,textVersion,checkedAt,ipOrPseudonymousEvidence)` — Operator read; Worker create. Stores only approved evidence.
+- `Delivery(id,submissionId,destination,templateVersion,idempotencyKey,providerMessageId,status,attempts,nextAttemptAt,sanitizedError)` — Operator read/retry; Worker create/update. Unique idempotency key.
+- `ProviderEvent(id,businessId,providerEventId,payloadHash,processedAt)` — Worker create; unique provider event ID where callbacks exist.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Operator read; service append. Redact raw sensitive answers and tokens.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Foreign keys prevent cross-form/submission/delivery relationships. Submissions retain their schema version and consent evidence. Exact indexes, quota counters and retention are implemented after FW-03 to FW-07 close.
 
 ## State flow and invariants
+
 `draft → published → submitted → validated → delivered_or_retry`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Valid publish: `draft → published`; editing creates a new draft version and leaves the live version unchanged until republished.
+- Respondent submit: `published → submitted`; invalid/spam/quota rejection does not create a validated submission.
+- Successful validation: `submitted → validated`; validation failure returns field errors.
+- Provider acceptance: `validated → delivered_or_retry` with delivered status; transient failure remains retryable with bounded backoff; permanent failure requires operator review.
+- Retrying the same submission + destination + template key cannot create a duplicate provider message.
+
+Reject actions that do not apply to the current state and use version/transaction guards on competing mutations. A failed provider action preserves retryable state and visible evidence. No public submission can trigger an unapproved destination.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-business scope. Every form, submission, consent and delivery query checks business ownership; public routes expose only the published form and create-only submission endpoint.
+- Use maintained operator auth with secure sessions. Worker validates/delivers but cannot edit form/destination. Public cannot read/list submissions or delivery status.
+- Require consent server-side and retain only approved evidence. Validate field types/lengths, phone/email, select values and payload size; rate-limit public endpoints and apply spam/quota controls.
+- Store provider secrets server-side and redact raw sensitive answers/tokens from logs and errors. Parameterize database access and sanitize rendered form content.
+- Use synthetic submissions until the client approves production data, retention and backup. No Sheets/email provider receives data in the pilot.
 
 ## Product-specific safety / design decisions
-- Spam protection and submission quotas required.
-- WhatsApp templates/onboarding extra.
-- Do not log raw sensitive answers.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Exactly one destination is configured; WhatsApp is proposed and alternatives require re-quote.
+- No delivery is marked successful without provider evidence; retries are idempotent.
+- Raw sensitive answers are not logged.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `ADR.md`.

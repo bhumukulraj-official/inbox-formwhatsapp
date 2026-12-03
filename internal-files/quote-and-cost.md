@@ -25,11 +25,19 @@ Quote line items on the studio API use rupees.
 - Payments are separate from the M1–M3 delivery gates.
 
 ## Left out of this price
-File uploads, conditional logic, all-channel bundles, unlimited submissions. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+Google Sheets and email destination adapters, all-channel bundles, file uploads, conditional logic and unlimited submissions. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| FW-01 single destination WhatsApp or re-quoted alternative | Client owner + Studio lead | Open — blocker | M1; blocks delivery |
+| FW-02 WhatsApp provider/number/template/onboarding/mode | Client owner + provider | Open — blocker if WhatsApp; otherwise close the written re-quoted alternative | M1; blocks the one approved delivery path |
+| FW-03 form fields/validation/options/schema versioning | Client owner | Open — blocker | M1; blocks form/submission |
+| FW-04 consent wording/checkbox/evidence retention | Client owner | Open — blocker | M1; blocks publish/submission |
+| FW-05 spam protection/quota/rate limits/rejection | Client owner + Studio lead | Open — blocker | M1; blocks submission |
+| FW-06 destination recipient/retry/idempotency/failure owner | Client owner | Open — blocker | M1; blocks delivery |
+| FW-07 submission retention/sensitive log exclusions | Client owner | Open — blocker | M1; blocks security acceptance |
+| FW-09 acceptance signatory and form/submission fixtures | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| FW-08 single-destination boundary accepted at ₹26,000; Sheets/email are later | Studio lead + Client owner | Resolved for this pilot | Removed three-adapter burden; written in PRD/SCOPE |
+| FW-10 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

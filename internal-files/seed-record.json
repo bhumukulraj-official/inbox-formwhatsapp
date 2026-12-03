@@ -84,7 +84,7 @@
     "revisionsIncluded": null,
     "requiresContract": null,
     "validUntil": null,
-    "excludedScope": "File uploads, conditional logic, all-channel bundles, unlimited submissions. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+    "excludedScope": "Google Sheets and email destination adapters, all-channel bundles, file uploads, conditional logic and unlimited submissions. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
   },
   "delivery": {
     "status": "not_started",
@@ -107,15 +107,16 @@
       {
         "id": "M3",
         "name": "M3 — handover",
-        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "evidence": "Acceptance tests, repository/export, deployment instructions, provider delivery and restore evidence",
         "clientApproval": "Named signatory records final acceptance",
         "status": "pending"
       }
     ],
     "goNoGo": [
-      "Spam protection and submission quotas required.",
-      "WhatsApp templates/onboarding extra.",
-      "Do not log raw sensitive answers."
+      "Exactly one destination is configured; WhatsApp is proposed and an alternative requires one written re-quote.",
+      "Consent is required server-side; raw sensitive answers are not logged.",
+      "No delivery is marked successful without provider evidence; retries are idempotent.",
+      "Spam protection and submission quotas are active before the hosted form is exposed."
     ],
     "repositoryUrl": null,
     "deploymentUrl": null,

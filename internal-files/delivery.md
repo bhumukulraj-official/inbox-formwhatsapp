@@ -9,12 +9,13 @@ Current description: proposed Form2WhatsApp pilot for Coaching / Lead Gen Agency
 |---|---|---|---|
 | M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures | pending |
 | M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections | pending |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance | pending |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, provider delivery and restore evidence | Named signatory records final acceptance | pending |
 
 ## Go / no-go
-- Spam protection and submission quotas required.
-- WhatsApp templates/onboarding extra.
-- Do not log raw sensitive answers.
+- Exactly one destination is configured; WhatsApp is proposed and an alternative requires one written re-quote.
+- Consent is required server-side; raw sensitive answers are not logged.
+- No delivery is marked successful without provider evidence; retries are idempotent.
+- Spam protection and submission quotas are active before the hosted form is exposed.
 
 ## Fill in after completion
 - Repository URL:
