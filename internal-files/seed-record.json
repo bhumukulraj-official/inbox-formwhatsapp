@@ -1,0 +1,129 @@
+{
+  "repoName": "inbox-formwhatsapp",
+  "lane": "inbox",
+  "productName": "Form2WhatsApp",
+  "displayTitle": "Form2WhatsApp - No-Code Form Builder",
+  "sourceFolder": "nestlancer-documentation/projects/32-form2whatsapp",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "Form2WhatsApp - No-Code Form Builder",
+    "description": "Google Forms can't send WhatsApp. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Create form -> submissions go to WhatsApp + Sheets + Email.",
+    "intendedBuyer": "Coaching / Lead Gen Agency",
+    "clientAccount": null,
+    "category": "marketing",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 6000,
+      "proposedPaise": 600000,
+      "minPaise": 600000,
+      "maxPaise": 600000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Build forms from text, phone, email and select fields.",
+      "F2: Publish a hosted form with consent checkbox.",
+      "F3: Store validated submissions.",
+      "F4: Send to one selected WhatsApp/Sheets/email destination."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 6000,
+    "totalPaise": 600000,
+    "pilotLabel": "micro-tool pilot",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 1200,
+        "unitPricePaise": 120000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 3300,
+        "unitPricePaise": 330000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 900,
+        "unitPricePaise": 90000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 600,
+        "unitPricePaise": 60000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 3000,
+        "paise": 300000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 3000,
+        "paise": 300000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "File uploads, conditional logic, all-channel bundles, unlimited submissions. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed Form2WhatsApp pilot for Coaching / Lead Gen Agency",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Spam protection and submission quotas required.",
+      "WhatsApp templates/onboarding extra.",
+      "Do not log raw sensitive answers."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
